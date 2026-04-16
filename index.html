@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segundo Cérebro — DANILO. · AI Insider</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────────────
+       TOKENS
+    ───────────────────────────────────────────────── */
+    :root {
+      --bg-base:     #070912;
+      --bg-surface:  #0e1120;
+      --bg-card:     #151928;
+      --bg-elevated: #1c2235;
+
+      --amber:       #e8b84b;
+      --amber-glow:  rgba(232,184,75,0.15);
+      --amber-dim:   rgba(232,184,75,0.4);
+
+      --cyan:        #00d2ff;
+      --cyan-glow:   rgba(0,210,255,0.12);
+      --cyan-dim:    rgba(0,210,255,0.35);
+
+      --red:         #ff4545;
+      --green:       #00e5a0;
+
+      --text-1:      #f0f3fa;
+      --text-2:      #8899bb;
+      --text-3:      #445577;
+
+      --border:      rgba(255,255,255,0.06);
+      --border-mid:  rgba(255,255,255,0.12);
+
+      --display:     'Barlow Condensed', sans-serif;
+      --body:        'Barlow', sans-serif;
+      --mono:        'JetBrains Mono', monospace;
+
+      --sidebar-w:   248px;
+    }
+
+    /* ─────────────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-1);
+      font-family: var(--body);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─────────────────────────────────────────────────
+       LAYOUT
+    ───────────────────────────────────────────────── */
+    .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ─────────────────────────────────────────────────
+       SIDEBAR
+    ───────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 32px 24px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 2rem;
+      color: var(--text-1);
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    .sidebar-logo span { color: var(--amber); }
+    .sidebar-sub {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: var(--text-3);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .sidebar-nav { padding: 16px 0; flex: 1; }
+
+    .nav-group-label {
+      font-family: var(--mono);
+      font-size: 0.55rem;
+      color: var(--text-3);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 16px 24px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+      border-left: 2px solid transparent;
+      cursor: pointer;
+    }
+    .nav-item:hover { color: var(--text-2); background: rgba(255,255,255,0.02); }
+    .nav-item.active {
+      color: var(--amber);
+      border-left-color: var(--amber);
+      background: var(--amber-glow);
+    }
+    .nav-item-num {
+      font-size: 0.58rem;
+      color: var(--text-3);
+      width: 18px;
+      flex-shrink: 0;
+    }
+    .nav-item.active .nav-item-num { color: var(--amber-dim); }
+
+    .sidebar-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: var(--text-3);
+      letter-spacing: 0.12em;
+    }
+
+    /* ─────────────────────────────────────────────────
+       MAIN CONTENT
+    ───────────────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ─────────────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────────────── */
+    .hero {
+      padding: 80px 80px 72px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -80px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle at 70% 30%, rgba(232,184,75,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: 40%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,210,255,0.04) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-3);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--text-3);
+    }
+    .hero-wordmark {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(4rem, 8vw, 7rem);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      position: relative; z-index: 1;
+    }
+    .hero-wordmark span { color: var(--amber); }
+    .hero-system-label {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .hero-desc {
+      font-family: var(--body);
+      font-weight: 300;
+      font-size: 1.05rem;
+      color: var(--text-2);
+      max-width: 500px;
+      margin-top: 24px;
+      line-height: 1.7;
+      border-left: 2px solid var(--amber);
+      padding-left: 20px;
+    }
+
+    /* ─────────────────────────────────────────────────
+       SECTION LAYOUT
+    ───────────────────────────────────────────────── */
+    .section {
+      padding: 80px 80px;
+      border-bottom: 1px solid var(--border);
+      max-width: 1060px;
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 32px; height: 1px;
+      background: var(--amber);
+    }
+    .section-num {
+      font-size: 0.58rem;
+      color: var(--amber-dim);
+    }
+
+    .section h2 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--text-1);
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-family: var(--body);
+      font-weight: 300;
+      font-size: 1rem;
+      color: var(--text-2);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .sub-label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--text-3);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      margin-top: 48px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-label:first-of-type { margin-top: 0; }
+
+    /* ─────────────────────────────────────────────────
+       02 · TIPOGRAFIA & TABLES
+    ───────────────────────────────────────────────── */
+    .type-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+    }
+    .type-table thead tr {
+      border-bottom: 1px solid var(--border-mid);
+    }
+    .type-table th {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: var(--text-3);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 500;
+    }
+    .type-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .type-table tr:last-child td { border-bottom: none; }
+    .type-table tr:hover td { background: rgba(255,255,255,0.015); }
+    .td-size { font-family: var(--mono); font-size: 0.7rem; color: var(--cyan); white-space: nowrap; }
+    .td-font { font-family: var(--mono); font-size: 0.65rem; color: var(--text-3); white-space: nowrap; }
+    .td-use { font-family: var(--body); font-size: 0.8rem; color: var(--text-2); }
+
+    /* ─────────────────────────────────────────────────
+       04 · COMPONENTES
+    ───────────────────────────────────────────────── */
+    .comp-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+    .comp-block { background: var(--bg-surface); padding: 32px 32px 24px; margin-bottom: 2px; }
+    
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.65rem;
+      font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; padding: 5px 12px;
+    }
+    .badge-amber { background: var(--amber-glow); color: var(--amber); border: 1px solid var(--amber-dim); }
+    .badge-cyan  { background: var(--cyan-glow);  color: var(--cyan);  border: 1px solid var(--cyan-dim);  }
+    .badge-red   { background: rgba(255,69,69,0.1);  color: var(--red);   border: 1px solid rgba(255,69,69,0.3); }
+
+    .sep-rule { display: flex; align-items: center; gap: 16px; margin: 24px 0; }
+    .sep-rule::before, .sep-rule::after { content: ''; flex: 1; height: 1px; background: var(--border-mid); }
+    .sep-rule-text { font-family: var(--mono); font-size: 0.6rem; color: var(--text-3); letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .stat-cell { background: var(--bg-elevated); padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-value { font-family: var(--mono); font-weight: 600; font-size: 2.8rem; line-height: 1; }
+    .stat-value.cyan  { color: var(--cyan); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-label { font-family: var(--body); font-size: 0.72rem; color: var(--text-3); letter-spacing: 0.12em; text-transform: uppercase; }
+
+    .insight-card { border-left: 3px solid var(--amber); padding: 20px 24px; background: rgba(232,184,75,0.04); margin-bottom: 16px; }
+    .insight-card p { font-family: var(--body); font-size: 0.92rem; color: var(--text-2); line-height: 1.65; }
+    .insight-card strong { color: var(--text-1); font-weight: 600; }
+
+    .callout { display: flex; gap: 16px; padding: 18px 20px; margin-bottom: 2px; }
+    .callout-info    { background: var(--cyan-glow); border-left: 3px solid var(--cyan); }
+    .callout-success { background: rgba(0,229,160,0.07); border-left: 3px solid var(--green); }
+    .callout-warning { background: var(--amber-glow); border-left: 3px solid var(--amber); }
+    .callout-error   { background: rgba(255,69,69,0.07); border-left: 3px solid var(--red); }
+    .callout-icon { flex-shrink: 0; margin-top: 1px; }
+    .callout-title { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+    .callout-info .callout-title { color: var(--cyan); }
+    .callout-warning .callout-title { color: var(--amber); }
+    .callout-error .callout-title { color: var(--red); }
+    .callout-text { font-family: var(--body); font-size: 0.85rem; color: var(--text-2); line-height: 1.5; }
+
+    /* ─────────────────────────────────────────────────
+       06 · REGRAS & LISTAS
+    ───────────────────────────────────────────────── */
+    .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .rule-card { padding: 24px 28px; display: flex; gap: 16px; align-items: flex-start; }
+    .rule-card-do { background: var(--amber-glow); border-left: 3px solid var(--amber); }
+    .rule-card-dont { background: rgba(255,69,69,0.05); border-left: 3px solid var(--red); }
+    .rule-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .rule-title { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 5px; }
+    .rule-card-do .rule-title { color: var(--amber); }
+    .rule-card-dont .rule-title { color: var(--red); }
+    .rule-desc { font-family: var(--body); font-size: 0.82rem; color: var(--text-2); line-height: 1.5; }
+
+    /* ─────────────────────────────────────────────────
+       07 · TOKENS CSS / CODE SNIPPETS
+    ───────────────────────────────────────────────── */
+    .snippet-wrap { margin-top: 16px; position: relative; }
+    .snippet { background: var(--bg-elevated); border: 1px solid var(--border); padding: 14px 16px; font-family: var(--mono); font-size: 0.72rem; color: var(--text-2); overflow-x: auto; white-space: pre; line-height: 1.6; }
+
+    /* CHECKLIST */
+    .card-checklist { background: var(--bg-surface); padding: 32px; margin-top: 40px; }
+    .checklist-title { font-family: var(--mono); font-size: 0.62rem; color: var(--amber); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .checklist-title::before { content: ''; width: 20px; height: 1px; background: var(--amber); }
+    .checklist-item { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border: 1px solid var(--border-mid); background: var(--bg-card); cursor: pointer; flex-shrink: 0; margin-top: 2px; transition: all 0.15s; position: relative; }
+    .checklist-item input[type="checkbox"]:checked { background: var(--amber); border-color: var(--amber); }
+    .checklist-item input[type="checkbox"]:checked::after { content: ''; position: absolute; top: 2px; left: 5px; width: 4px; height: 8px; border: 2px solid #07090e; border-top: none; border-left: none; transform: rotate(45deg); }
+    .checklist-item label { font-family: var(--body); font-size: 0.88rem; color: var(--text-2); cursor: pointer; line-height: 1.5; }
+
+    .mt-8  { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-32 { margin-top: 32px; }
+    .mt-40 { margin-top: 40px; }
+    .mt-48 { margin-top: 48px; }
+    .gap-2 { display: flex; flex-direction: column; gap: 2px; }
+
+    /* ─────────────────────────────────────────────────
+       RESPONSIVIDADE (MOBILE)
+    ───────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .app { flex-direction: column; }
+      
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow: visible;
+      }
+      .sidebar-header { padding: 24px 20px 20px; }
+      .sidebar-nav {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0 20px 16px;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar-nav::-webkit-scrollbar { display: none; }
+      .nav-group-label { display: none; }
+      .nav-item {
+        padding: 8px 16px;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+        background: var(--bg-card);
+        border-radius: 4px;
+        font-size: 0.8rem;
+      }
+      .nav-item.active {
+        border-bottom: none;
+        border: 1px solid var(--amber);
+      }
+      .sidebar-footer { display: none; }
+
+      .main { margin-left: 0; padding-bottom: 40px; }
+      
+      .hero { padding: 48px 20px 40px; }
+      .hero-stats { gap: 24px; flex-direction: column; }
+      .hero::after, .hero::before { display: none; }
+      
+      .section { padding: 48px 20px; }
+      
+      .stats-grid { grid-template-columns: 1fr; }
+      .rules-grid { grid-template-columns: 1fr; }
+      
+      .comp-row { flex-direction: column; align-items: stretch; }
+      .btn-states { flex-direction: column; align-items: stretch; }
+      .fields-row { grid-template-columns: 1fr; }
+      
+      .type-table { display: block; overflow-x: auto; white-space: nowrap; }
+      
+      .callout { flex-direction: column; gap: 12px; }
+      .callout-icon { margin-top: 0; }
+      
+      .card-checklist { padding: 24px 20px; margin-top: 24px; }
+      
+      .anatomy-layout { grid-template-columns: 1fr; }
+      .card-mock-wrap { display: flex; justify-content: center; margin-bottom: 24px; }
+      
+      .hero-wordmark { font-size: clamp(3rem, 12vw, 4rem); }
+      .section h2 { font-size: clamp(2rem, 8vw, 2.4rem); }
+      .hero-desc { margin-top: 16px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ──────────────────── SIDEBAR ──────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">D<span>.</span></div>
+      <div class="sidebar-sub">Segundo Cérebro v1.0</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Conteúdo</div>
+      <a class="nav-item" href="#problema">
+        <span class="nav-item-num">01</span> Problema
+      </a>
+      <a class="nav-item" href="#arquitetura">
+        <span class="nav-item-num">02</span> Arquitetura
+      </a>
+      <a class="nav-item" href="#camada1">
+        <span class="nav-item-num">03</span> Memória de Sessão
+      </a>
+      <a class="nav-item" href="#camada2">
+        <span class="nav-item-num">04</span> Grafo
+      </a>
+      <a class="nav-item" href="#camada3">
+        <span class="nav-item-num">05</span> Ingestão
+      </a>
+      <a class="nav-item" href="#automacao">
+        <span class="nav-item-num">06</span> Automação
+      </a>
+      <a class="nav-item" href="#erros">
+        <span class="nav-item-num">07</span> Erros Comuns
+      </a>
+      <a class="nav-item" href="#checklist">
+        <span class="nav-item-num">08</span> Checklist
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      @danilo.ia · AI Insider<br>
+      Atualizado em 2025-04-16
+    </div>
+  </aside>
+
+  <!-- ──────────────────── MAIN ──────────────────── -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">Guia completo traduzido e organizado para o português brasileiro</div>
+      <div class="hero-wordmark">SEGUNDO<span>.</span>CÉREBRO</div>
+      <div class="hero-system-label">Como Construir com Claude Code + Obsidian</div>
+      <p class="hero-desc">
+        Ensinar como construir um sistema de memória persistente para IAs como o Claude, eliminando a 'amnésia de contexto' que ocorre entre sessões.
+      </p>
+      
+      <div class="insight-card mt-40">
+        <p><strong>Resumo Executivo:</strong> Equipes perdem de 30 a 40 minutos por sessão reexplicando contexto já conhecido. A solução não é um modelo mais inteligente, mas um sistema de memória estruturado em 3 camadas: memória de sessão, grafo de conhecimento e pipeline de ingestão. As três camadas se potencializam — pular uma degrada o conjunto.</p>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 1 -->
+    <section class="section" id="problema">
+      <div class="section-label">
+        <span class="section-num">01</span> Contexto
+      </div>
+      <h2>O Problema: Amnésia de Contexto</h2>
+      <p class="lead">Cada sessão com a IA começa do zero. Arquitetura, convenções e decisões anteriores são perdidas quando a janela fecha.</p>
+
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span class="stat-value amber">30-40m</span>
+          <span class="stat-label">Perdidos por Sessão</span>
+          <span class="stat-delta">↑ Equivalente a 1 dia/semana</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-value cyan">Causa</span>
+          <span class="stat-label">Amnésia</span>
+          <span class="stat-delta">Ausência de sistema de memória persistente</span>
+        </div>
+      </div>
+
+      <div class="sub-label">Sintomas Comuns</div>
+      <div class="gap-2">
+        <div class="callout callout-warning">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8b84b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="callout-icon"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="callout-body">
+            <div class="callout-title">Atenção aos sinais</div>
+            <div class="callout-text">
+              • IA repete perguntas já respondidas anteriormente<br>
+              • IA propõe padrões que foram explicitamente rejeitados<br>
+              • IA esquece decisões tomadas em sessões anteriores<br>
+              • IA trata a base de código como se a visse pela primeira vez<br>
+              • IA perde o raciocínio por trás das decisões, não só as decisões em si
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="insight-card mt-24">
+        <p><strong>A Solução:</strong> Dar ao modelo um sistema de memória para que ele consiga operar com continuidade — não um modelo mais inteligente.</p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2 -->
+    <section class="section" id="arquitetura">
+      <div class="section-label">
+        <span class="section-num">02</span> Estrutura
+      </div>
+      <h2>A Arquitetura de 3 Camadas</h2>
+      <p class="lead">Sistema composto por três camadas que se somam e se potencializam. Pular qualquer uma delas degrada o conjunto.</p>
+
+      <div class="insight-card">
+        <p><strong>Princípio Central:</strong> A Camada 1 ensina o modelo quem você é. A Camada 2 dá a ele um cérebro pesquisável. A Camada 3 alimenta esse cérebro com o mundo real.</p>
+      </div>
+
+      <div class="comp-block mt-24">
+        <div class="sep-rule">
+          <span class="sep-rule-text">Camada 1: Memória de Sessão</span>
+        </div>
+        <p><strong>Componentes:</strong> <span class="badge badge-amber">CLAUDE.md</span> <span class="badge badge-amber">Diretório de memória automática</span></p>
+        <p class="mt-8"><strong>Função:</strong> Ensina o modelo quem você é e mantém contexto persistente entre sessões.</p>
+
+        <div class="sep-rule">
+          <span class="sep-rule-text">Camada 2: Grafo de Conhecimento</span>
+        </div>
+        <p><strong>Componentes:</strong> <span class="badge badge-cyan">Vault no Obsidian</span> <span class="badge badge-cyan">Ponte MCP</span></p>
+        <p class="mt-8"><strong>Função:</strong> Fornece ao modelo um cérebro pesquisável e estruturado.</p>
+
+        <div class="sep-rule">
+          <span class="sep-rule-text">Camada 3: Pipeline de Ingestão</span>
+        </div>
+        <p><strong>Componentes:</strong> <span class="badge badge-green">brain-ingest (CLI)</span></p>
+        <p class="mt-8"><strong>Função:</strong> Alimenta o grafo com conhecimento do mundo real: vídeos, áudios, reuniões, transcrições.</p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3 -->
+    <section class="section" id="camada1">
+      <div class="section-label">
+        <span class="section-num">03</span> Fundação
+      </div>
+      <h2>Camada 1 — Memória de Sessão</h2>
+      <p class="lead">Você não está configurando uma ferramenta. Você está ensinando um colega de trabalho o que você já decidiu — e esse colega nunca esquece nada.</p>
+
+      <div class="sub-label">Arquivo CLAUDE.md</div>
+      <div class="comp-block">
+        <p>Arquivo na raiz do projeto. É a primeira coisa que o Claude lê em toda sessão. (Analogia: Onboarding de um novo colaborador que nunca esquece nada).</p>
+        
+        <div class="insight-card mt-16">
+          <p><strong>Framing Recomendado:</strong> Este vault é o seu exoesqueleto. Quando você entra nesta sessão, você veste o conhecimento acumulado de toda a operação. Você não é um assistente. Você é uma força motriz por trás de um negócio que transforma conhecimento em vantagem competitiva.</p>
+        </div>
+
+        <div class="rules-grid mt-24">
+          <div class="rule-card rule-card-do">
+            <span class="rule-icon">✅</span>
+            <div>
+              <div class="rule-title">Incluir no CLAUDE.md</div>
+              <div class="rule-desc">
+                • Decisões de arquitetura que não mudam toda semana<br>
+                • Convenções de nomenclatura e padrões de código<br>
+                • Preferências de fluxo (ferramentas, frameworks)<br>
+                • Limites rígidos — o que NUNCA fazer<br>
+                • Como você pensa e estrutura soluções<br>
+                • Contexto sobre seu negócio, clientes ou codebase
+              </div>
+            </div>
+          </div>
+          <div class="rule-card rule-card-dont">
+            <span class="rule-icon">❌</span>
+            <div>
+              <div class="rule-title">NÃO Incluir</div>
+              <div class="rule-desc">
+                • Qualquer coisa que muda sessão a sessão<br>
+                • Listas de tarefas ou to-dos<br>
+                • Notas brutas ou informações não processadas
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-label">Diretório de Memória Automática</div>
+      <div class="comp-block">
+        <div class="snippet-wrap">
+          <div class="snippet">Caminho: ~/.claude/projects/&lt;hash-do-projeto&gt;/memory/</div>
+        </div>
+        <p class="mt-16"><strong>Função:</strong> Claude persiste observações entre sessões — padrões notados, soluções que funcionaram, correções.</p>
+        
+        <table class="type-table mt-24">
+          <thead>
+            <tr>
+              <th>Arquivo</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-size">MEMORY.md</td>
+              <td class="td-use">Documento de roteamento — manter abaixo de 200 linhas</td>
+            </tr>
+            <tr>
+              <td class="td-size">debugging.md</td>
+              <td class="td-use">Soluções para problemas recorrentes</td>
+            </tr>
+            <tr>
+              <td class="td-size">patterns.md</td>
+              <td class="td-use">Convenções confirmadas</td>
+            </tr>
+            <tr>
+              <td class="td-size">architecture.md</td>
+              <td class="td-use">Decisões arquiteturais importantes</td>
+            </tr>
+            <tr>
+              <td class="td-size">preferences.md</td>
+              <td class="td-use">Preferências do fluxo de trabalho</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-info mt-24">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="callout-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="callout-body">
+            <div class="callout-title">Regra de Ouro</div>
+            <div class="callout-text">Manter o MEMORY.md abaixo de 200 linhas. É um documento de roteamento, não um depósito. Os detalhes ficam em arquivos temáticos.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-label">Ritmo de Sessão</div>
+      <div class="comp-block">
+        <p>Ciclo que transforma cada sessão em um depósito que se acumula.</p>
+        <div class="sep-rule">
+          <span class="sep-rule-text">1. Orientar</span>
+        </div>
+        <p>Claude lê o CLAUDE.md e os arquivos de memória</p>
+        
+        <div class="sep-rule">
+          <span class="sep-rule-text">2. Trabalhar</span>
+        </div>
+        <p>Sessão normal com contexto completo carregado</p>
+
+        <div class="sep-rule">
+          <span class="sep-rule-text">3. Persistir</span>
+        </div>
+        <p>Claude escreve o que aprendeu no arquivo de memória adequado</p>
+
+        <div class="callout callout-error mt-24">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="callout-icon"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          <div class="callout-body">
+            <div class="callout-title">Aviso</div>
+            <div class="callout-text">Pule a etapa Persistir e o sistema nunca evolui.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4 -->
+    <section class="section" id="camada2">
+      <div class="section-label">
+        <span class="section-num">04</span> Conhecimento
+      </div>
+      <h2>Camada 2 — Grafo de Conhecimento</h2>
+      <p class="lead">Um vault no Obsidian não é um aplicativo de anotações. É uma camada de persistência que a IA pode consultar em tempo real.</p>
+
+      <div class="insight-card">
+        <p>A comunidade de ferramentas para o pensamento projetou, sem querer, a arquitetura perfeita para LLMs: notas atômicas, links bidirecionais, mapas de conteúdo.</p>
+      </div>
+
+      <div class="sub-label">Servidores MCP e Configuração</div>
+      <div class="comp-block">
+        <p>Adicione ao <code>~/.claude/claude_desktop_config.json</code>:</p>
+        <div class="snippet-wrap">
+          <div class="snippet">{
+  "mcpServers": {
+    "smart-connections": {
+      "command": "python",
+      "args": ["smart-connections-mcp/server.py"],
+      "env": { "OBSIDIAN_VAULT_PATH": "~/obsidian/seu-vault" }
+    },
+    "qmd": {
+      "command": "qmd",
+      "args": ["mcp"],
+      "env": { "HOME": "~" }
+    },
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "obsidian-mcp"]
+    }
+  }
+}</div>
+        </div>
+        
+        <table class="type-table mt-24">
+          <thead>
+            <tr>
+              <th>MCP</th>
+              <th>Instalação</th>
+              <th>Função</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-font">smart-connections</td>
+              <td class="td-size">pip install smart-connections-mcp</td>
+              <td class="td-use">Busca semântica em todo o vault. O Claude encontra notas relevantes mesmo sem saber o título.</td>
+            </tr>
+            <tr>
+              <td class="td-font">qmd</td>
+              <td class="td-size">npx -y @tobilu/qmd mcp</td>
+              <td class="td-use">Consultas estruturadas, gerenciamento de coleções e operações de metadados (caminho ou tag).</td>
+            </tr>
+            <tr>
+              <td class="td-font">obsidian</td>
+              <td class="td-size">npx -y obsidian-mcp</td>
+              <td class="td-use">Integração direta com o Obsidian.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-label">Estrutura do Vault</div>
+      <div class="comp-block">
+        <p>Use quatro níveis de filtragem para que o Claude encontre a profundidade certa na primeira tentativa.</p>
+        <table class="type-table mt-16">
+          <thead>
+            <tr>
+              <th>Pasta</th>
+              <th>Função</th>
+              <th>Exemplos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-size">00-home/</td><td class="td-use">Mapas de conteúdo — índice do seu cérebro</td><td class="td-font">index.md, daily/, top-of-mind.md</td></tr>
+            <tr><td class="td-size">atlas/</td><td class="td-use">Visão geral estrutural de tudo</td><td class="td-font">projetos.md, arq-da-informacao.md</td></tr>
+            <tr><td class="td-size">inbox/</td><td class="td-use">Capturas não processadas — tudo cai aqui primeiro</td><td class="td-font">fila-gerada/</td></tr>
+            <tr><td class="td-size">knowledge/</td><td class="td-use">Grafo de conhecimento curado e processado</td><td class="td-font">graph/, memory/</td></tr>
+            <tr><td class="td-size">sessions/</td><td class="td-use">Transcrições brutas de sessões</td><td class="td-font"></td></tr>
+            <tr><td class="td-size">voice-notes/</td><td class="td-use">Capturas de voz transcritas</td><td class="td-font"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-label">A Regra de Ouro: Prose as Title</div>
+      <div class="comp-block">
+        <p>A mudança de maior impacto. Nomeie as notas como afirmações, não como categorias. Quando o Claude pesquisa o vault, os títulos já informam a relevância antes da leitura.</p>
+        
+        <div class="rules-grid mt-24">
+          <div class="rule-card rule-card-dont">
+            <span class="rule-icon">❌</span>
+            <div>
+              <div class="rule-title">Errado (Categorias)</div>
+              <div class="rule-desc">
+                • memory-systems.md<br>
+                • retrieval-notes.md<br>
+                • productivity.md
+              </div>
+            </div>
+          </div>
+          <div class="rule-card rule-card-do">
+            <span class="rule-icon">✅</span>
+            <div>
+              <div class="rule-title">Certo (Afirmações)</div>
+              <div class="rule-desc">
+                • grafos de memória superam arquivos gigantes de memória.md<br>
+                • recuperacao-hibrida supera busca puramente semantica.md<br>
+                • trabalho-assincrono supera reunioes para foco profundo.md
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-24"><strong>Wiki Links como Prosa:</strong> Os links devem funcionar como sentenças legíveis.</p>
+        <div class="snippet-wrap">
+          <div class="snippet">aprendemos que [[grafos de memória superam arquivos gigantes de memória]] quando [[fazemos benchmark de recuperação como infraestrutura de busca]]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5 -->
+    <section class="section" id="camada3">
+      <div class="section-label">
+        <span class="section-num">05</span> Input
+      </div>
+      <h2>Camada 3 — Pipeline de Ingestão</h2>
+      <p class="lead">As duas primeiras camadas dão ao Claude um cérebro e uma forma de acessá-lo. Mas cérebros precisam ser alimentados.</p>
+
+      <div class="insight-card">
+        <p><strong>O Problema:</strong> A maioria do conhecimento começa como vídeo, palestra, áudio de voz ou reunião. A lacuna entre 'assisti algo útil' e 'o Claude consegue encontrar isso' é onde a maior parte do conhecimento morre.</p>
+      </div>
+
+      <div class="sub-label">A Ferramenta: brain-ingest</div>
+      <div class="comp-block">
+        <p>Ferramenta de linha de comando que fecha a lacuna entre conteúdo externo e o vault.</p>
+        
+        <table class="type-table mt-16">
+          <thead>
+            <tr>
+              <th>Fonte</th>
+              <th>Comando CLI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-font">Vídeo do YouTube</td>
+              <td class="td-size">brain-ingest "https://youtube.com/watch?v=..." --apply</td>
+            </tr>
+            <tr>
+              <td class="td-font">Gravação local</td>
+              <td class="td-size">brain-ingest "/caminho/para/gravacao.mp4" --apply</td>
+            </tr>
+            <tr>
+              <td class="td-font">Transcrição bruta</td>
+              <td class="td-size">brain-ingest --transcript "/caminho/para/notas.txt" --title "Reunião com Cliente" --apply</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-success mt-24">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="callout-icon"><polyline points="20 6 9 17 4 12"/></svg>
+          <div class="callout-body">
+            <div class="callout-title">Processo Interno</div>
+            <div class="callout-text">
+              1. Baixa e transcreve localmente — nenhum dado sai da sua máquina<br>
+              2. Extrai conhecimento estruturado: afirmações, frameworks, itens de ação<br>
+              3. Gera uma nota no Obsidian com frontmatter e wiki-links corretos<br>
+              4. Coloca na pasta inbox/ do vault para revisão
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid mt-24">
+          <div class="stat-cell">
+            <span class="stat-value cyan">12-18</span>
+            <span class="stat-label">Afirmações Distintas</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value amber">3-5</span>
+            <span class="stat-label">Modelos Mentais</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value cyan">5-8</span>
+            <span class="stat-label">Técnicas Acionáveis</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-value cyan">2-4</span>
+            <span class="stat-label">Exemplos Concretos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <p><strong>Impacto nas Reuniões:</strong> Reuniões costumavam ser o maior sumidouro de conhecimento. Agora é possível gravar cada conversa, rodar o brain-ingest na transcrição, e o conhecimento tácito das pessoas vira um nó estruturado no grafo — disponível semanas depois em problemas completamente diferentes.</p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6 -->
+    <section class="section" id="automacao">
+      <div class="section-label">
+        <span class="section-num">06</span> Automação
+      </div>
+      <h2>O Grafo que se Aprimora Sozinho</h2>
+      <p class="lead">Com o tempo, o sistema opera de forma autônoma para manter a qualidade do conhecimento.</p>
+
+      <div class="comp-block">
+        <p>Agentes não se entediam com manutenção. Não pulam a atualização porque têm reunião. Exatamente o que matou cada wiki é o que agentes fazem melhor.</p>
+        
+        <div class="sep-rule mt-24">
+          <span class="sep-rule-text">Capacidades Autônomas</span>
+        </div>
+        <div class="gap-2 mt-16">
+          <span class="badge badge-cyan">◎ Detecta contradições entre notas</span>
+          <span class="badge badge-cyan">◎ Percebe especificação fora de sincronia</span>
+          <span class="badge badge-cyan">◎ Acumula sinais de atrito</span>
+          <span class="badge badge-amber">● Propõe mudanças estruturais</span>
+        </div>
+
+        <div class="callout callout-info mt-32">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="callout-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="callout-body">
+            <div class="callout-title">Conclusão</div>
+            <div class="callout-text">O sistema refatora suas próprias instruções. Ele evolui sua própria arquitetura.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 7 -->
+    <section class="section" id="erros">
+      <div class="section-label">
+        <span class="section-num">07</span> Revisão
+      </div>
+      <h2>Erros Mais Comuns</h2>
+      <p class="lead">Padrões repetitivos que quebram o potencial do sistema.</p>
+
+      <div class="rules-grid">
+        <div class="rule-card rule-card-dont">
+          <span class="rule-icon">❌</span>
+          <div>
+            <div class="rule-title">CLAUDE.md como configuração</div>
+            <div class="rule-desc">Tratar o arquivo principal como um arquivo de configuração cego.</div>
+          </div>
+        </div>
+        <div class="rule-card rule-card-do">
+          <span class="rule-icon">✅</span>
+          <div>
+            <div class="rule-title">CLAUDE.md como onboarding</div>
+            <div class="rule-desc">É um documento de ensino. Escreva como se estivesse fazendo onboarding de alguém que vai lembrar de tudo.</div>
+          </div>
+        </div>
+
+        <div class="rule-card rule-card-dont">
+          <span class="rule-icon">❌</span>
+          <div>
+            <div class="rule-title">Despejar tudo no MEMORY.md</div>
+            <div class="rule-desc">Fazer o arquivo virar um depósito de lixo infinito.</div>
+          </div>
+        </div>
+        <div class="rule-card rule-card-do">
+          <span class="rule-icon">✅</span>
+          <div>
+            <div class="rule-title">Manter &lt; 200 linhas</div>
+            <div class="rule-desc">É um documento de roteamento. Os detalhes devem ficar em arquivos temáticos segregados.</div>
+          </div>
+        </div>
+
+        <div class="rule-card rule-card-dont">
+          <span class="rule-icon">❌</span>
+          <div>
+            <div class="rule-title">Pular a etapa Persistir</div>
+            <div class="rule-desc">Fechar a sessão sem registrar o aprendizado.</div>
+          </div>
+        </div>
+        <div class="rule-card rule-card-do">
+          <span class="rule-icon">✅</span>
+          <div>
+            <div class="rule-title">Persistência Obrigatória</div>
+            <div class="rule-desc">É aqui que o valor se acumula. Sem ela, a Camada 1 nunca evolui.</div>
+          </div>
+        </div>
+
+        <div class="rule-card rule-card-dont">
+          <span class="rule-icon">❌</span>
+          <div>
+            <div class="rule-title">Não alimentar a Camada 3</div>
+            <div class="rule-desc">Não ingerir novo conhecimento externo.</div>
+          </div>
+        </div>
+        <div class="rule-card rule-card-do">
+          <span class="rule-icon">✅</span>
+          <div>
+            <div class="rule-title">Ingestão Constante</div>
+            <div class="rule-desc">O vault só sabe o que você coloca nele. Utilize o brain-ingest para não estagnar.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 8 -->
+    <section class="section" id="checklist">
+      <div class="section-label">
+        <span class="section-num">08</span> Execução
+      </div>
+      <h2>Checklist de Configuração</h2>
+      <p class="lead">Siga a ordem. Não pule etapas.</p>
+
+      <div class="card-checklist">
+        <div class="checklist-title">1. Configuração Inicial</div>
+        <div class="checklist-item"><input type="checkbox" id="ck1"><label for="ck1">Criar o CLAUDE.md na raiz do projeto — decisões de arquitetura, convenções, limites rígidos</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck2"><label for="ck2">Ativar a memória automática nas configurações do Claude Code</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck3"><label for="ck3">Criar vault no Obsidian com a estrutura de pastas indicada</label></div>
+
+        <div class="checklist-title mt-32">2. Instalação dos Servidores MCP</div>
+        <div class="checklist-item"><input type="checkbox" id="ck4"><label for="ck4">Instalar o Smart-Connections MCP: pip install smart-connections-mcp</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck5"><label for="ck5">Instalar o qmd MCP: npx -y @tobilu/qmd mcp</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck6"><label for="ck6">Adicionar a configuração JSON dos MCPs ao arquivo de configuração do Claude</label></div>
+
+        <div class="checklist-title mt-32">3. Configuração do Conhecimento</div>
+        <div class="checklist-item"><input type="checkbox" id="ck7"><label for="ck7">Executar o brain-ingest nas 3 últimas fontes de vídeo/áudio mais valiosas</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck8"><label for="ck8">Renomear notas existentes para o formato prosa-como-título (começar do zero, migrar com o tempo)</label></div>
+
+        <div class="checklist-title mt-32">4. Rotina Contínua</div>
+        <div class="checklist-item"><input type="checkbox" id="ck9"><label for="ck9">Estabelecer o ritmo de sessão: orientar → trabalhar → persistir</label></div>
+        <div class="checklist-item"><input type="checkbox" id="ck10"><label for="ck10">Agendar revisão semanal de 20 min — processar inbox, revisar arquivos de memória, eliminar o que está desatualizado</label></div>
+      </div>
+    </section>
+
+    <!-- CONCLUSÃO -->
+    <section class="section" style="border-bottom: none; text-align: center; padding-bottom: 120px;">
+      <div class="hero-wordmark" style="font-size: 3rem; margin-bottom: 24px;">O GRAFO QUE VALE A PENA</div>
+      <p class="lead" style="margin: 0 auto; max-width: 700px; color: var(--amber);">
+        "A primeira sessão depois da configuração parece diferente. Não porque o Claude ficou mais inteligente. Mas porque ele parou de esquecer."
+      </p>
+      <p class="lead mt-16" style="margin: 0 auto; max-width: 700px;">
+        Sua IA já é um navegador de grafos. A questão é se você deu a ela um grafo que vale a pena navegar.
+      </p>
+      
+      <div class="mt-40" style="display: flex; flex-direction: column; align-items: center; gap: 20px; background: var(--bg-surface); padding: 48px 32px; border: 1px solid var(--border); position: relative; overflow: hidden;">
+        <!-- Efeito de brilho no fundo -->
+        <div style="position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 300px; height: 300px; background: radial-gradient(circle, var(--amber-glow) 0%, transparent 70%); pointer-events: none;"></div>
+        
+        <div class="sep-rule" style="width: 100%; max-width: 400px; justify-content: center; margin: 0; position: relative; z-index: 1;">
+          <span class="sep-rule-text">AI INSIDER</span>
+        </div>
+        <p style="font-family: var(--body); font-size: 1.05rem; color: var(--text-1); max-width: 450px; margin-bottom: 8px; position: relative; z-index: 1;">
+          Quer dominar a IA e aprender mais estratégias como essa antes da concorrência?
+        </p>
+        <a href="https://www.instagram.com/soudanilofalcao/" target="_blank" class="btn btn-primary" style="display: inline-flex; justify-content: center; align-items: center; gap: 12px; width: 100%; max-width: 360px; padding: 20px 32px; font-family: var(--display); font-weight: 700; letter-spacing: 0.1em; font-size: 1.1rem; color: #070912; background: var(--amber); text-decoration: none; box-shadow: 0 0 32px var(--amber-glow); border: 2px solid var(--amber); position: relative; z-index: 1; transition: all 0.2s ease;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#07090e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          SIGA NO INSTAGRAM
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
